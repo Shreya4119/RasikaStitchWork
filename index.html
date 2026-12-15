@@ -2356,7 +2356,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script src="theme-switcher.js"></script>
 </head>
 
@@ -2543,12 +2542,13 @@
                     style="background:#f0f7f4;border-radius:10px;padding:.9rem 1rem;margin-bottom:1rem;font-size:.85rem;color:var(--text);">
                 </div>
                 <div
-                    style="background:#e8f5ff;border-radius:8px;padding:.65rem 1rem;font-size:.8rem;color:#0f4c81;margin-bottom:1rem;">
-                    🔒 Pay securely online via Razorpay (Cards, UPI, Netbanking, Wallets).
+                    style="background:#e9f7ef;border-radius:8px;padding:.65rem 1rem;font-size:.8rem;color:#17603a;margin-bottom:1rem;line-height:1.55;">
+                    💬 Your order will be sent to us on WhatsApp. We'll confirm availability and delivery, then share
+                    payment details (UPI / bank transfer) there. <strong>No payment is taken on this website.</strong>
                 </div>
                 <div class="auth-error" id="checkoutErr2"></div>
                 <button class="btn-primary" style="width:100%;justify-content:center;" id="placeOrderBtn"
-                    onclick="placeOrder()">🔒 Pay Now →</button>
+                    onclick="placeOrder()">💬 Send Order on WhatsApp →</button>
                 <button onclick="showCheckoutStep(1)"
                     style="width:100%;margin-top:.6rem;background:none;border:1px solid var(--border);border-radius:8px;padding:.65rem;cursor:pointer;font-family:'Inter',sans-serif;font-size:.88rem;color:var(--muted);">←
                     Back to Address</button>
@@ -2557,19 +2557,16 @@
             <!-- Step 3: Order confirmed -->
             <div id="checkoutStep3" style="display:none;">
                 <div class="order-confirmed">
-                    <div class="tick">✅</div>
-                    <h2>Order Placed!</h2>
+                    <div class="tick">💬</div>
+                    <h2>Order Request Sent!</h2>
                     <div class="order-id-chip" id="confirmOrderId">RSW-…</div>
-                    <p style="font-size:.88rem;color:var(--text);margin-bottom:1.4rem;line-height:1.65;">Payment
-                        received — thank you! Your order is confirmed. You can follow its status any time under
-                        <strong>My Orders</strong>.
+                    <p style="font-size:.88rem;color:var(--text);margin-bottom:1.1rem;line-height:1.65;">Please press
+                        <strong>Send</strong> in WhatsApp if you haven't already. We'll reply to confirm availability and
+                        share payment details. You can follow the order under <strong>My Orders</strong>.
                     </p>
-                    <div id="confirmStatusNote" style="display:none;background:#fff4d6;color:#8a5a00;border-radius:8px;padding:.6rem .9rem;font-size:.8rem;margin:-.6rem 0 1rem;line-height:1.5;">
-                        Your payment went through, but we couldn't update the order status automatically. It may show
-                        as "Payment Pending" for a little while — please send us your order details on WhatsApp below.
-                    </div>
+                    <div id="confirmStatusNote" style="display:none;"></div>
                     <button id="waSendBtn" class="btn-primary" onclick="sendOrderOnWhatsApp()"
-                        style="width:100%;justify-content:center;margin-bottom:.7rem;background:#117A43;">📲 Send order details on WhatsApp</button>
+                        style="width:100%;justify-content:center;margin-bottom:.7rem;background:#117A43;">📲 WhatsApp didn't open? Tap here</button>
                     <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;">
                         <button class="btn-primary" style="justify-content:center;"
                             onclick="closeCheckout(); openOrderHistory();">📦 View My Orders</button>
@@ -2825,7 +2822,7 @@
                     <div class="cico phone">📞</div>
                     <div class="citem-text">
                         <h4>Phone</h4>
-                        <p>+91 8308201964</p>
+                        <p class="biz-phone">+91 8308201964</p>
                     </div>
                 </div>
                 <div class="citem">
@@ -2933,7 +2930,7 @@
             </div>
             <div class="foot-col">
                 <h4>Contact Us</h4>
-                <div class="foot-citem">📞 +91 8308201964</div>
+                <div class="foot-citem">📞 <span class="biz-phone">+91 8308201964</span></div>
                 <div class="foot-citem">✉️ rasikaembroidaryworks@gmail.com</div>
                 <div class="foot-citem"><a href="https://maps.app.goo.gl/KiyYALn2iGNvNvVv6" target="_blank"
                         style="color:inherit;text-decoration:none;">📍 View on Google Maps</a></div>
@@ -2957,13 +2954,13 @@
                 <span class="cart-total-num" id="cartTotal">₹0</span>
             </div>
             <div class="trust-strip">
-                <span>🔒 Secure payment via Razorpay — UPI, cards, netbanking</span>
+                <span>💬 Order on WhatsApp — we confirm &amp; share payment details</span>
                 <span>🚚 Pan-India delivery · 🪡 Handmade by our artisans</span>
             </div>
             <button class="btn-primary"
                 style="width:100%;justify-content:center;margin-bottom:.7rem;background:#117A43;border-color:#117A43;"
                 onclick="openCheckout()">
-                🛒 Checkout Now
+                💬 Order on WhatsApp
             </button>
             <button class="btn-outline" style="width:100%;justify-content:center" onclick="closeCart()">
                 Continue Shopping
@@ -3101,10 +3098,20 @@
         const auth = firebase.auth();
         const db = firebase.firestore();
 
-        const razorpayConfig = {
-            enabled: false,
-            customerSupportPhone: '+919356955036',
+        // ══════════════════════════════════════════════════════════════════
+        // ✏️  BUSINESS CONTACT DETAILS — EDIT ONLY HERE
+        //    whatsapp     : number that receives orders & enquiries.
+        //                   Country code + number, digits only, no "+" or spaces.
+        //                   Example for +91 98765 43210  →  '919876543210'
+        //    phoneDisplay : number shown to customers in Contact & Footer.
+        // ══════════════════════════════════════════════════════════════════
+        const BUSINESS = {
+            whatsapp: '919356955036',
+            phoneDisplay: '+91 8308201964',
         };
+        function waLink(text) {
+            return `https://wa.me/${BUSINESS.whatsapp}` + (text ? `?text=${encodeURIComponent(text)}` : '');
+        }
 
         let currentUser = null;
         let authMode = 'signin';
@@ -3411,35 +3418,15 @@
         <div style="font-size:.84rem;">${sanitize(savedAddress.line1)}${savedAddress.line2 ? ', ' + sanitize(savedAddress.line2) : ''}</div>
         <div style="font-size:.84rem;">${sanitize(savedAddress.city)}, ${sanitize(savedAddress.state)} – ${sanitize(savedAddress.pincode)}</div>`;
             const placeBtn = document.getElementById('placeOrderBtn');
-            if (placeBtn) placeBtn.textContent = `🔒 Pay ₹${total.toLocaleString('en-IN')} Now →`;
+            if (placeBtn) placeBtn.textContent = `💬 Send ₹${total.toLocaleString('en-IN')} Order on WhatsApp →`;
             showCheckoutStep(2);
         }
-        const RAZORPAY_KEY_ID = 'rzp_test_SzzPEhcI6wApYD';
-
-        function loadRazorpayScript() {
-            return new Promise((resolve, reject) => {
-                if (typeof Razorpay !== 'undefined') { resolve(); return; }
-                const existing = document.querySelector('script[src*="checkout.razorpay.com"]');
-                if (existing) {
-                    existing.addEventListener('load', () => resolve());
-                    existing.addEventListener('error', () => reject(new Error('razorpay script failed')));
-                    // In case it already loaded between attribute check and listener attach
-                    if (typeof Razorpay !== 'undefined') resolve();
-                    return;
-                }
-                const script = document.createElement('script');
-                script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-                script.onload = () => resolve();
-                script.onerror = () => reject(new Error('razorpay script failed'));
-                document.head.appendChild(script);
-            });
-        }
-
-        async function placeOrder() {
-            const btn = document.getElementById('placeOrderBtn');
+        // ── ORDER VIA WHATSAPP (replaces Razorpay) ───────────────────────
+        function placeOrder() {
             const errEl = document.getElementById('checkoutErr2');
             errEl.textContent = '';
-            btn.textContent = 'Opening payment…'; btn.disabled = true;
+            if (!cart.length) { errEl.textContent = 'Your cart is empty.'; return; }
+            if (!currentUser) { errEl.textContent = 'Please sign in again to continue.'; return; }
             const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
             const now = new Date();
             const dp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
@@ -3453,92 +3440,21 @@
                 address: savedAddress,
                 items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
                 total,
-                status: 'pending_payment',
+                channel: 'whatsapp',
+                status: 'pending',
                 createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             };
+            lastOrderForWhatsApp = orderData;
 
-            // Save order to Firestore without blocking Razorpay from opening.
-            // Keep the promise so the payment handler can wait for it (fixes "Payment Pending" after paying).
-            const orderRefPromise = db.collection('orders').add(orderData)
-                .then(ref => {
-                    db.collection('users').doc(currentUser.uid).set({ address: savedAddress }, { merge: true })
-                        .catch(e => console.warn('Save address:', e));
-                    return ref;
-                })
-                .catch(e => { console.warn('Firestore order save:', e); return null; });
+            // 1) Open WhatsApp right away — must happen inside the tap, or phones block it.
+            sendOrderOnWhatsApp();
 
-            if (typeof Razorpay === 'undefined') {
-                try {
-                    await loadRazorpayScript();
-                } catch (e) {
-                    errEl.textContent = 'Payment gateway failed to load. Check your internet connection and try again.';
-                    btn.textContent = '🔒 Pay ₹' + total.toLocaleString('en-IN') + ' Now →'; btn.disabled = false;
-                    return;
-                }
-            }
+            // 2) Save the request so it shows in "My Orders" and the admin panel.
+            db.collection('orders').add(orderData)
+                .then(() => db.collection('users').doc(currentUser.uid).set({ address: savedAddress }, { merge: true }))
+                .catch(e => console.warn('Firestore order save:', e));
 
-            const options = {
-                key: RAZORPAY_KEY_ID,
-                amount: total * 100, // paise
-                currency: 'INR',
-                name: 'Rasika Stitch Works',
-                description: `Order ${orderId}`,
-                prefill: {
-                    name: currentUser.displayName || savedAddress.name,
-                    email: currentUser.email || '',
-                    contact: currentUser.phoneNumber || '+91' + savedAddress.phone,
-                },
-                notes: { orderId },
-                theme: { color: '#CC5500' },
-                handler: async function (response) {
-                    let statusSaved = false;
-                    try {
-                        const orderRef = await orderRefPromise;
-                        if (orderRef) {
-                            await orderRef.update({
-                                status: 'paid',
-                                paymentId: response.razorpay_payment_id,
-                                paidAt: firebase.firestore.FieldValue.serverTimestamp(),
-                            });
-                            statusSaved = true;
-                        } else {
-                            console.error('Order was not saved to Firestore, so it cannot be marked paid.');
-                        }
-                    } catch (e) {
-                        // Usually Firestore rules refusing the update ("Missing or insufficient permissions")
-                        console.error('Could not mark order as paid:', e && e.code, e && e.message);
-                    }
-                    decrementStock(cart);
-                    lastOrderForWhatsApp = { ...orderData, paymentId: response.razorpay_payment_id };
-                    completeOrder(orderData, statusSaved);
-                },
-                modal: {
-                    ondismiss: function () {
-                        btn.textContent = '🔒 Pay ₹' + total.toLocaleString('en-IN') + ' Now →';
-                        btn.disabled = false;
-                        errEl.textContent = 'Payment was cancelled. Your order is saved — you can try paying again.';
-                    }
-                }
-            };
-
-            try {
-                const rzp = new Razorpay(options);
-                rzp.on('payment.failed', function (response) {
-                    orderRefPromise.then(ref => ref && ref.update({
-                        status: 'payment_failed',
-                        paymentError: (response.error && response.error.description) || 'Payment failed',
-                    })).catch(e => console.warn('Firestore update:', e));
-                    btn.textContent = '🔒 Pay ₹' + total.toLocaleString('en-IN') + ' Now →';
-                    btn.disabled = false;
-                    errEl.textContent = 'Payment failed: ' + (response.error && response.error.description ? response.error.description : 'Please try again.');
-                });
-                btn.textContent = '🔒 Pay ₹' + total.toLocaleString('en-IN') + ' Now →'; btn.disabled = false;
-                rzp.open();
-            } catch (e) {
-                console.error('Razorpay open failed:', e);
-                errEl.textContent = 'Could not open payment window. Please try again.';
-                btn.textContent = '🔒 Pay ₹' + total.toLocaleString('en-IN') + ' Now →'; btn.disabled = false;
-            }
+            completeOrder(orderData, true);
         }
 
         let lastOrderForWhatsApp = null;
@@ -3546,9 +3462,8 @@
             const a = o.address || {};
             const lines = (o.items || []).map(i => `• ${i.name} (x${i.qty}) — ₹${(i.price * i.qty).toLocaleString('en-IN')}`);
             return [
-                '🧵 *New Order — रसिका Stitch Works*',
+                '🧵 *New Order Request — रसिका Stitch Works*',
                 `*Order ID:* ${o.orderId}`,
-                o.paymentId ? `*Payment:* ✅ Paid (Razorpay ID: ${o.paymentId})` : null,
                 `*Customer:* ${a.name || ''}`,
                 `*Phone:* +91 ${a.phone || ''}`,
                 o.userEmail ? `*Email:* ${o.userEmail}` : null,
@@ -3557,17 +3472,15 @@
                 '*Delivery Address:*',
                 `${a.line1 || ''}${a.line2 ? ', ' + a.line2 : ''}`,
                 `${a.city || ''}, ${a.state || ''} – ${a.pincode || ''}`, '',
-                o.paymentId ? 'Payment received — please process this order. 🙏' : 'Please confirm and send payment link. 🙏'
+                'Please confirm availability, delivery charges and share payment details. 🙏'
             ].filter(l => l !== null).join('\n');
         }
-        // Must be called from a tap/click: browsers block WhatsApp windows opened automatically after payment.
+        // Must be called from a tap/click, otherwise browsers block the WhatsApp window.
         function sendOrderOnWhatsApp() {
             if (!lastOrderForWhatsApp) return;
-            const url = `https://wa.me/919356955036?text=${encodeURIComponent(buildOrderWhatsAppText(lastOrderForWhatsApp))}`;
+            const url = waLink(buildOrderWhatsAppText(lastOrderForWhatsApp));
             const w = window.open(url, '_blank');
-            if (!w) location.href = url;   // pop-up still blocked (some phones) → open in this tab
-            const b = document.getElementById('waSendBtn');
-            if (b) b.textContent = '✓ Opened WhatsApp — tap Send there';
+            if (!w) location.href = url;   // pop-up blocked (some phones) → open in this tab
         }
 
         function completeOrder(orderData, statusSaved) {
@@ -3577,7 +3490,7 @@
             const note = document.getElementById('confirmStatusNote');
             if (note) note.style.display = statusSaved === false ? 'block' : 'none';
             const wb = document.getElementById('waSendBtn');
-            if (wb) wb.textContent = '📲 Send order details on WhatsApp';
+            if (wb) wb.textContent = '📲 WhatsApp didn\'t open? Tap here';
             showCheckoutStep(3);
             const btn = document.getElementById('placeOrderBtn');
             if (btn) { btn.textContent = 'Place Order via WhatsApp →'; btn.disabled = false; }
@@ -3591,7 +3504,8 @@
             'shipped': { text: '📦 Shipped', color: '#174ea6', bg: '#e6eefc' },
             'delivered': { text: '🎉 Delivered', color: '#17703f', bg: '#e3f5ea' },
             'cancelled': { text: '❌ Cancelled', color: '#a3261b', bg: '#fde8e6' },
-            'pending': { text: '⏳ Pending', color: '#8a5a00', bg: '#fff4d6' },
+            'pending': { text: '💬 Request Sent', color: '#8a5a00', bg: '#fff4d6' },
+            'confirmed': { text: '✔ Confirmed', color: '#174ea6', bg: '#e6eefc' },
         };
         function orderTime(o) {
             if (o.createdAt && o.createdAt.toMillis) return o.createdAt.toMillis();
@@ -3895,7 +3809,7 @@
                 '',
                 'Please confirm availability and share payment details. Thank you! 🙏'
             ].join('\n');
-            const url = `https://wa.me/919356955036?text=${encodeURIComponent(msg)}`;
+            const url = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(msg)}`;
             window.open(url, '_blank');
             // Save order to Firestore
             db.collection('orders').add({
@@ -4034,7 +3948,7 @@
             const p = products.find(x => x.id === pid);
             if (!p) return;
             const msg = `Hi! I'm interested in customising "${p.name}" (${fmtPrice(p.price)}). Could you share options for colours, size and timelines?`;
-            window.open(`https://wa.me/919356955036?text=${encodeURIComponent(msg)}`, '_blank');
+            window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function closeModal() { document.getElementById('modalWrap').classList.remove('open'); document.body.style.overflow = ''; }
@@ -4078,7 +3992,7 @@
                 message,
             ].filter(l => l !== null).join('\n');
 
-            const url = `https://wa.me/919356955036?text=${encodeURIComponent(text)}`;
+            const url = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(text)}`;
             window.open(url, '_blank');
             toast('✓ Opening WhatsApp to send your message!');
             e.target.reset();
@@ -4104,7 +4018,8 @@
 
         // ── ADMIN: ORDERS ─────────────────────────────────────────────────────
         const ORDER_STATUS_OPTIONS = [
-            { value: 'pending_payment', text: 'Payment Pending' },
+            { value: 'pending', text: 'Request Received (WhatsApp)' },
+            { value: 'confirmed', text: 'Confirmed – Awaiting Payment' },
             { value: 'paid', text: 'Paid' },
             { value: 'shipped', text: 'Shipped' },
             { value: 'delivered', text: 'Delivered' },
@@ -4166,6 +4081,8 @@
 
         function adminSendWhatsAppUpdate(info) {
             const statusMessages = {
+                'pending': "We've received your order request and will confirm availability shortly.",
+                'confirmed': "Your order is confirmed! Please complete the payment using the details we've shared.",
                 'pending_payment': "We've received your order and it's awaiting payment confirmation.",
                 'paid': "Your payment is confirmed! We're getting your order ready.",
                 'shipped': "Great news — your order has been shipped and is on its way! 🚚",
@@ -4586,7 +4503,7 @@
     </script>
 
     <!-- ── FLOATING WHATSAPP BUTTON ── -->
-    <a href="https://wa.me/919356955036?text=Hi%2C%20I%27m%20interested%20in%20your%20products.%20Can%20you%20share%20more%20details%3F"
+    <a id="waFloat" href="https://wa.me/919356955036?text=Hi%2C%20I%27m%20interested%20in%20your%20products.%20Can%20you%20share%20more%20details%3F"
         target="_blank" title="Chat with us on WhatsApp" style="position:fixed;bottom:24px;right:24px;z-index:9999;
           width:58px;height:58px;border-radius:50%;background:#25D366;
           display:flex;align-items:center;justify-content:center;
@@ -4595,6 +4512,11 @@
         onmouseout="this.style.transform='scale(1)'">
         💬
     </a>
+    <script>
+        // Apply BUSINESS contact details everywhere on the page
+        document.getElementById('waFloat').href = waLink("Hi, I'm interested in your products. Can you share more details?");
+        document.querySelectorAll('.biz-phone').forEach(el => el.textContent = BUSINESS.phoneDisplay);
+    </script>
 
 </body>
 
